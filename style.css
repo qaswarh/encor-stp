@@ -1,0 +1,279 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  background-color: #f3f4f6;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #111827;
+}
+
+.page-layout {
+  display: grid;
+  grid-template-columns: minmax(290px, 390px) minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .page-layout { grid-template-columns: 1fr; }
+  .visualizer-column { order: -1; }
+}
+
+.glossary-panel {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+}
+
+.glossary-search-wrap {
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+  z-index: 10;
+}
+
+.glossary-search {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  outline: none;
+  background: #f9fafb;
+}
+
+.glossary-search:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.glossary-panel h2 { margin: 0 0 6px; font-size: 20px; color: #1e3a8a; }
+.glossary-intro { margin: 0 0 14px; font-size: 13px; color: #4b5563; line-height: 1.4; }
+
+.glossary-cat {
+  margin: 18px 0 8px;
+  padding-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #2563eb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.term-card {
+  padding: 11px 13px;
+  margin-bottom: 10px;
+  background: #f9fafb;
+  border-left: 4px solid #2563eb;
+  border-radius: 6px;
+}
+
+.term-card h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #111827; }
+.term-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #374151; }
+.term-card code { background: #e5e7eb; padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 11.5px; }
+.no-results { text-align: center; padding: 16px; font-size: 13px; color: #6b7280; }
+
+.visualizer-column { position: sticky; top: 20px; }
+
+.net-widget {
+  width: 100%;
+  padding: 22px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.06);
+}
+
+.sim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+}
+
+.sim-header h1 { margin: 0; font-size: 20px; color: #111827; }
+.sim-sub { margin: 4px 0 0; font-size: 13px; color: #4b5563; }
+
+.reset-btn {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+  background: #f3f4f6;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.reset-btn:hover { background: #e5e7eb; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.legend span { display: flex; align-items: center; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.role-root-dot { background: #f59e0b; }
+.port-rp-dot { background: #2563eb; }
+.port-dp-dot { background: #10b981; }
+.port-blk-dot { background: #dc2626; }
+
+/* Diamond Topology Layout */
+.topo-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.mid-links-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 780px;
+}
+
+.mid-switches-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  width: 100%;
+  align-items: center;
+}
+
+@media (max-width: 820px) {
+  .mid-switches-row { grid-template-columns: 1fr; }
+}
+
+.switch-card {
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.switch-card.is-root {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+}
+
+.sw-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.sw-name { font-weight: 800; font-size: 15px; color: #0f172a; }
+
+.root-crown {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.sw-meta { font-size: 12px; color: #475569; margin-bottom: 8px; }
+.sw-meta code { font-family: ui-monospace, monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+
+.prio-label { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: #334155; }
+.prio-select { padding: 4px 6px; font-size: 12px; font-family: ui-monospace, monospace; border: 1px solid #94a3b8; border-radius: 5px; background: #fff; }
+
+/* Link Boxes & Port Badges */
+.link-box {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.link-box.is-down {
+  background: #fef2f2;
+  border: 1px dashed #dc2626;
+  opacity: 0.85;
+}
+
+.link-endpoints {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.link-title { font-size: 11.5px; font-weight: 700; color: #475569; }
+
+.port-badge {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #ffffff;
+}
+
+.badge-rp { background: #2563eb; }
+.badge-dp { background: #10b981; }
+.badge-blk { background: #dc2626; }
+.badge-down { background: #6b7280; }
+
+.link-select {
+  width: 100%;
+  padding: 4px 6px;
+  font-size: 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 5px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+/* Election Log */
+.election-log {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #1e3a8a;
+  line-height: 1.5;
+}
+
+.election-log strong { display: block; margin-bottom: 4px; font-size: 14px; }
+.election-log ul { margin: 6px 0 0 18px; padding: 0; }
+
+.hidden { display: none !important; }
