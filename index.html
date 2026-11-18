@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ENCOR v1.2 — RSTP Root Bridge & Port Role Simulator</title>
+    <!-- <script>
+    if (window.self === window.top) {
+      window.location.replace("https://qaswarh.github.io/4any1/");
+    }
+  </script> -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page-layout">
+      <!-- Left Column: Searchable RSTP Knowledge Base -->
+      <aside class="glossary-panel">
+        <div class="glossary-search-wrap">
+          <input
+            type="text"
+            id="glossarySearch"
+            class="glossary-search"
+            placeholder="Filter RSTP terms (e.g., Root, BPDU Guard, Cost)..."
+          />
+        </div>
+        <div id="glossaryNoResults" class="no-results hidden">
+          No matching terms found.
+        </div>
+
+        <div id="glossaryStp">
+          <h2>RSTP Knowledge Base</h2>
+          <p class="glossary-intro">
+            ENCOR 350-401 v1.2 Domain 3 (Infrastructure) reference for Rapid
+            Spanning Tree (802.1w).
+          </p>
+
+          <div class="glossary-cat">Root Bridge &amp; Bridge ID</div>
+          <div class="term-card">
+            <h3>Bridge ID (BID) — 8 Bytes</h3>
+            <p>
+              Uniquely identifies every switch in an STP domain. Combines a
+              <strong>2-byte Bridge Priority</strong> (default
+              <code>32768</code> + VLAN ID via Extended System ID) and a
+              <strong>6-byte Base MAC Address</strong>.
+            </p>
+          </div>
+          <div class="term-card">
+            <h3>Root Bridge Election</h3>
+            <p>
+              The switch with the
+              <strong>lowest Bridge ID (BID)</strong> becomes the Root Bridge.
+              If priorities are tied, the switch with the lowest base MAC
+              address wins.
+            </p>
+          </div>
+          <div class="term-card">
+            <h3>STP Path Cost (802.1D vs 802.1t)</h3>
+            <p>
+              Cumulative cost to reach the Root Bridge. Short-mode costs:
+              <code>10 Gbps = 2</code>, <code>1 Gbps = 4</code>,
+              <code>100 Mbps = 19</code>, <code>10 Mbps = 100</code>. Lower cost
+              always wins.
+            </p>
+          </div>
+
+          <div class="glossary-cat">RSTP Port Roles &amp; States (802.1w)</div>
+          <div class="term-card">
+            <h3>Root Port (RP)</h3>
+            <p>
+              The single port on every <strong>non-root switch</strong> with the
+              lowest cumulative path cost back to the Root Bridge. Always in the
+              <strong>Forwarding</strong> state.
+            </p>
+          </div>
+          <div class="term-card">
+            <h3>Designated Port (DP)</h3>
+            <p>
+              The single port on each network segment (link) that advertises the
+              lowest path cost to the Root Bridge. All ports on the Root Bridge
+              are Designated Ports.
+            </p>
+          </div>
+          <div class="term-card">
+            <h3>Alternate Port (AP) — Blocking</h3>
+            <p>
+              A port receiving superior BPDUs from another switch on the
+              segment. Acts as a warm backup path to the Root Bridge and stays
+              in the <strong>Discarding</strong> state.
+            </p>
+          </div>
+          <div class="term-card">
+            <h3>RSTP Port States (3 States)</h3>
+            <p>
+              RSTP simplifies legacy 802.1D's 5 states into 3:
+              <strong>Discarding</strong> (drops frames, no MAC learning),
+              <strong>Learning</strong> (populates MAC table), and
+              <strong>Forwarding</strong> (normal traffic).
+            </p>
+          </div>
+
+          <div class="glossary-cat">STP Toolkit &amp; Loop Protection</div>
+          <div class="term-card">
+            <h3>PortFast &amp; BPDU Guard</h3>
+            <p>
+              <strong>PortFast</strong> skips Listening/Learning on access ports
+              for instant host connectivity. <strong>BPDU Guard</strong> puts a
+              PortFast port into <code>err-disabled</code> if any BPDU arrives.
+            </p>
+          </div>
+          <div class="term-card">
+            <h3>Root Guard &amp; Loop Guard</h3>
+            <p>
+              <strong>Root Guard</strong> blocks superior BPDUs
+              (<code>root-inconsistent</code>) to prevent rogue switches from
+              stealing Root Bridge status. <strong>Loop Guard</strong> prevents
+              Alternate ports from forwarding if BPDUs stop due to a
+              unidirectional link failure.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Interactive RSTP Topology Simulator -->
+      <main class="visualizer-column">
+        <div class="net-widget">
+          <div class="sim-header">
+            <div>
+              <h1>RSTP Root Bridge &amp; Port Role Simulator</h1>
+              <p class="sim-sub">
+                Adjust switch priorities or simulate link speeds &amp; fiber
+                cuts to watch 802.1w recalculate in real time.
+              </p>
+            </div>
+            <button type="button" id="resetBtn" class="reset-btn">
+              Reset Defaults
+            </button>
+          </div>
+
+          <!-- Legend -->
+          <div class="legend">
+            <span><i class="dot role-root-dot"></i> Root Bridge</span>
+            <span><i class="dot port-rp-dot"></i> RP (Root Port — FWD)</span>
+            <span><i class="dot port-dp-dot"></i> DP (Designated — FWD)</span>
+            <span><i class="dot port-blk-dot"></i> BLK (Alternate — DISC)</span>
+          </div>
+
+          <!-- 4-Switch Diamond Topology Stage -->
+          <div class="topo-stage">
+            <!-- Top Switch: SW1 -->
+            <div class="switch-card" id="card-SW1">
+              <div class="sw-top">
+                <span class="sw-name">SW1 (Core-A)</span>
+                <span class="root-crown hidden" id="crown-SW1"
+                  >👑 ROOT BRIDGE</span
+                >
+              </div>
+              <div class="sw-meta">
+                MAC: <code>0000.0000.1111</code> | Root Cost:
+                <strong id="cost-SW1">0</strong>
+              </div>
+              <label class="prio-label"
+                >Priority:
+                <select id="prio-SW1" class="prio-select"></select>
+              </label>
+            </div>
+
+            <!-- Middle Links: L1 (SW1-SW2) and L2 (SW1-SW3) -->
+            <div class="mid-links-row">
+              <div class="link-box" id="box-L1">
+                <div class="link-endpoints">
+                  <span class="port-badge" id="p-L1-a">Gi0/1: DP</span>
+                  <span class="link-title">Link 1 (SW1 ↔ SW2)</span>
+                  <span class="port-badge" id="p-L1-b">Gi0/1: RP</span>
+                </div>
+                <select id="cost-L1" class="link-select">
+                  <option value="2">10 Gbps (Cost 2)</option>
+                  <option value="4" selected>1 Gbps (Cost 4)</option>
+                  <option value="19">100 Mbps (Cost 19)</option>
+                  <option value="999999">✂️ LINK DOWN (Cut)</option>
+                </select>
+              </div>
+
+              <div class="link-box" id="box-L2">
+                <div class="link-endpoints">
+                  <span class="port-badge" id="p-L2-a">Gi0/2: DP</span>
+                  <span class="link-title">Link 2 (SW1 ↔ SW3)</span>
+                  <span class="port-badge" id="p-L2-b">Gi0/1: RP</span>
+                </div>
+                <select id="cost-L2" class="link-select">
+                  <option value="2">10 Gbps (Cost 2)</option>
+                  <option value="4" selected>1 Gbps (Cost 4)</option>
+                  <option value="19">100 Mbps (Cost 19)</option>
+                  <option value="999999">✂️ LINK DOWN (Cut)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Middle Switches: SW2 and SW3 -->
+            <div class="mid-switches-row">
+              <div class="switch-card" id="card-SW2">
+                <div class="sw-top">
+                  <span class="sw-name">SW2 (Dist-A)</span>
+                  <span class="root-crown hidden" id="crown-SW2"
+                    >👑 ROOT BRIDGE</span
+                  >
+                </div>
+                <div class="sw-meta">
+                  MAC: <code>0000.0000.2222</code> | Root Cost:
+                  <strong id="cost-SW2">4</strong>
+                </div>
+                <label class="prio-label"
+                  >Priority:
+                  <select id="prio-SW2" class="prio-select"></select>
+                </label>
+              </div>
+
+              <!-- Cross Link: L3 (SW2-SW3) -->
+              <div class="link-box cross-link" id="box-L3">
+                <div class="link-endpoints">
+                  <span class="port-badge" id="p-L3-a">Gi0/2: DP</span>
+                  <span class="link-title">Link 3 (SW2 ↔ SW3)</span>
+                  <span class="port-badge" id="p-L3-b">Gi0/2: BLK</span>
+                </div>
+                <select id="cost-L3" class="link-select">
+                  <option value="2">10 Gbps (Cost 2)</option>
+                  <option value="4" selected>1 Gbps (Cost 4)</option>
+                  <option value="19">100 Mbps (Cost 19)</option>
+                  <option value="999999">✂️ LINK DOWN (Cut)</option>
+                </select>
+              </div>
+
+              <div class="switch-card" id="card-SW3">
+                <div class="sw-top">
+                  <span class="sw-name">SW3 (Dist-B)</span>
+                  <span class="root-crown hidden" id="crown-SW3"
+                    >👑 ROOT BRIDGE</span
+                  >
+                </div>
+                <div class="sw-meta">
+                  MAC: <code>0000.0000.3333</code> | Root Cost:
+                  <strong id="cost-SW3">4</strong>
+                </div>
+                <label class="prio-label"
+                  >Priority:
+                  <select id="prio-SW3" class="prio-select"></select>
+                </label>
+              </div>
+            </div>
+
+            <!-- Bottom Links: L4 (SW2-SW4) and L5 (SW3-SW4) -->
+            <div class="mid-links-row">
+              <div class="link-box" id="box-L4">
+                <div class="link-endpoints">
+                  <span class="port-badge" id="p-L4-a">Gi0/3: DP</span>
+                  <span class="link-title">Link 4 (SW2 ↔ SW4)</span>
+                  <span class="port-badge" id="p-L4-b">Gi0/1: RP</span>
+                </div>
+                <select id="cost-L4" class="link-select">
+                  <option value="2">10 Gbps (Cost 2)</option>
+                  <option value="4" selected>1 Gbps (Cost 4)</option>
+                  <option value="19">100 Mbps (Cost 19)</option>
+                  <option value="999999">✂️ LINK DOWN (Cut)</option>
+                </select>
+              </div>
+
+              <div class="link-box" id="box-L5">
+                <div class="link-endpoints">
+                  <span class="port-badge" id="p-L5-a">Gi0/3: DP</span>
+                  <span class="link-title">Link 5 (SW3 ↔ SW4)</span>
+                  <span class="port-badge" id="p-L5-b">Gi0/2: BLK</span>
+                </div>
+                <select id="cost-L5" class="link-select">
+                  <option value="2">10 Gbps (Cost 2)</option>
+                  <option value="4" selected>1 Gbps (Cost 4)</option>
+                  <option value="19">100 Mbps (Cost 19)</option>
+                  <option value="999999">✂️ LINK DOWN (Cut)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Bottom Switch: SW4 -->
+            <div class="switch-card" id="card-SW4">
+              <div class="sw-top">
+                <span class="sw-name">SW4 (Access-1)</span>
+                <span class="root-crown hidden" id="crown-SW4"
+                  >👑 ROOT BRIDGE</span
+                >
+              </div>
+              <div class="sw-meta">
+                MAC: <code>0000.0000.4444</code> | Root Cost:
+                <strong id="cost-SW4">8</strong>
+              </div>
+              <label class="prio-label"
+                >Priority:
+                <select id="prio-SW4" class="prio-select"></select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Live Election Decision Log -->
+          <div class="election-log" id="electionLog"></div>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
