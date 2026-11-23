@@ -11,6 +11,7 @@
     </script>
     <link rel="stylesheet" href="style.css" />
   </head>
+
   <body>
     <div class="page-layout">
       <!-- Left Column: Searchable RSTP Knowledge Base -->
@@ -34,26 +35,67 @@
             Spanning Tree (802.1w).
           </p>
           <div class="term-card">
-            <h3>STP Core Acronyms (STP, BPDU, BID, MAC, RP, DP, AP)</h3>
+            <h3>STP (IEEE 802.1D) Core Mechanics &amp; Port Roles</h3>
             <p>
-              <strong>STP:</strong> Spanning Tree Protocol (IEEE 802.1D).
-              <strong>BPDU:</strong> Bridge Protocol Data Unit.
-              <strong>BID:</strong> Bridge Identifier (Bridge Priority +
-              Extended System ID / VLAN ID + Base MAC Address).
-              <strong>MAC:</strong> Media Access Control.
-              <strong>RP / DP / AP:</strong> Root Port / Designated Port /
-              Alternate Port.
+              <strong>STP (Spanning Tree Protocol):</strong> Prevents Layer 2
+              broadcast storms and MAC table instability by blocking redundant
+              switch links into a loop-free tree.
+              <strong>BPDU (Bridge Protocol Data Unit):</strong> Control frames
+              sent every 2 seconds (Hello timer) to elect the Root Bridge and
+              detect topology changes (<strong
+                >TCN — Topology Change Notification</strong
+              >, which shortens MAC aging from 300s to 15s).
+              <strong>BID (Bridge Identifier):</strong> 8-byte value (2-byte
+              Priority in increments of 4096 + 12-bit Extended System ID/VLAN ID
+              + 6-byte Base MAC); lowest BID wins Root Bridge.
+              <strong>Port Roles:</strong> <strong>RP (Root Port)</strong> is
+              the single lowest-cost path to the Root Bridge on non-root
+              switches; <strong>DP (Designated Port)</strong> forwards traffic
+              away from the Root Bridge on each segment;
+              <strong>Blocking / AP (Alternate Port)</strong> discards data
+              frames to break loops.
             </p>
           </div>
           <div class="term-card">
-            <h3>RSTP &amp; MSTP Acronyms (RSTP, MSTP, CIST, IST, P2P)</h3>
+            <h3>
+              RSTP (IEEE 802.1w) &amp; MSTP (IEEE 802.1s) Rapid Convergence
+            </h3>
             <p>
-              <strong>RSTP:</strong> Rapid Spanning Tree Protocol (IEEE 802.1w).
-              <strong>MSTP:</strong> Multiple Spanning Tree Protocol (IEEE
-              802.1s). <strong>CIST / IST:</strong> Common and Internal Spanning
-              Tree / Internal Spanning Tree.
-              <strong>P2P:</strong> Point-to-Point link type (enables rapid
-              Proposal/Agreement sync).
+              <strong>RSTP (Rapid Spanning Tree Protocol):</strong> Converges in
+              ~1–2 seconds (vs. 30–50s in 802.1D) by replacing passive timers
+              with an active <strong>Proposal/Agreement</strong> handshake
+              across <strong>P2P (Point-to-Point)</strong> full-duplex links,
+              and simplifies port states to
+              <em>Discarding, Learning, Forwarding</em>.
+              <strong>MSTP (Multiple Spanning Tree Protocol):</strong> Maps
+              multiple VLANs into a small number of spanning-tree instances
+              (e.g., MSTI 1 for odd VLANs, MSTI 2 for even VLANs) to achieve
+              per-VLAN load balancing without running one STP instance per VLAN
+              like Rapid PVST+. <strong>CIST / IST:</strong>
+              <strong>Common and Internal Spanning Tree</strong> connects MST
+              regions to external STP domains, while
+              <strong>Internal Spanning Tree (IST / MSTI 0)</strong> manages
+              topology inside an MST region.
+            </p>
+          </div>
+          <div class="term-card">
+            <h3>
+              STP Toolkit Protections (PortFast, BPDU Guard, Root Guard, Loop
+              Guard)
+            </h3>
+            <p>
+              <strong>PortFast:</strong> Immediately transitions edge access
+              ports to Forwarding (skipping Listening/Learning) and suppresses
+              TCN generation when end hosts connect/disconnect.
+              <strong>BPDU Guard:</strong> Err-disables a PortFast edge port if
+              any BPDU arrives (protecting against unauthorized switches).
+              <strong>Root Guard:</strong> Prevents a downstream switch from
+              becoming the Root Bridge by placing the port into
+              <em>root-inconsistent</em> state if a superior BPDU arrives.
+              <strong>Loop Guard:</strong> Prevents an Alternate/Root port from
+              erroneously transitioning to Forwarding when unidirectional link
+              failure stops incoming BPDUs (places port into
+              <em>loop-inconsistent</em> state).
             </p>
           </div>
 
