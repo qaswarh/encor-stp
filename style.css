@@ -248,7 +248,7 @@ body {
 
 .badge-rp { background: #2563eb; }
 .badge-dp { background: #10b981; }
-.badge-blk { background: #dc2626; }
+.badge-blk, .badge-ap { background: #dc2626; }
 .badge-down { background: #6b7280; }
 
 .link-select {

@@ -186,8 +186,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
 
-      var roleA = 'BLK';
-      var roleB = 'BLK';
+      var roleA = 'AP';
+      var roleB = 'AP';
 
       // Check if either side uses this link as its Root Port (RP)
       if (switches[lnk.a].rootPortLink === lnk.id && switches[lnk.a].parentSw === lnk.b) {
@@ -210,10 +210,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (aWinsDP) {
           roleA = 'DP';
-          roleB = 'BLK';
+          roleB = 'AP';
         } else {
           roleB = 'DP';
-          roleA = 'BLK';
+          roleA = 'AP';
         }
         blockedCount++;
       }
